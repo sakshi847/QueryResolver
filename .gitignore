@@ -1,5 +1,6 @@
 # Python / Virtualenv
 myenv/
+QueryResolver/myenv/
 __pycache__/
 *.py[cod]
 *.egg-info/
