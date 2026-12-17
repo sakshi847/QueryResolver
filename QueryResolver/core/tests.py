@@ -1,5 +1,6 @@
 import tempfile
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -397,3 +398,10 @@ class EndToEndAllRolesTests(TestCase):
                     {"password1": "NewE2EPass123!", "password2": "NewE2EPass123!"},
                 )
                 self.assertTrue(self.client.login(username="e2e_student_1", password="NewE2EPass123!"))
+
+    def test_seed_demo_command_is_idempotent(self):
+        call_command("seed_demo")
+        call_command("seed_demo")
+        self.assertEqual(User.objects.filter(username="demo_admin").count(), 1)
+        self.assertEqual(User.objects.filter(username="demo_teacher").count(), 1)
+        self.assertEqual(User.objects.filter(username="demo_student").count(), 1)
