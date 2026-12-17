@@ -9,7 +9,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
         username = "admin"
-        email = "gatesakship@gmail.com"
+        email = "admin@example.com"
         password = "123"
 
         if not User.objects.filter(username=username).exists():
