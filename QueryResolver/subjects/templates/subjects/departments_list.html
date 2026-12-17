@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-table-header: #f1f5f9;
+    --qr-row-hover: #f8fafc;
+  }
+
+  .departments-wrapper {
+    max-width: 1000px;
+    margin: 1.5rem auto;
+  }
+
+  .departments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .departments-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 0.9rem;
+    padding-block: 0.45rem;
+    font-size: 0.9rem;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .departments-table-container {
+    background: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    padding: 0.6rem 0.7rem 0.4rem 0.7rem;
+  }
+
+  table.table {
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.9rem;
+  }
+
+  table.table thead th {
+    background: var(--qr-table-header);
+    padding: 0.7rem 0.75rem;
+    border-bottom: 2px solid #e2e8f0;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  table.table tbody td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    vertical-align: middle;
+  }
+
+  table.table tbody tr:hover {
+    background: var(--qr-row-hover);
+  }
+
+  .btn-sm.btn-outline-secondary {
+    border-radius: 999px;
+    font-size: 0.78rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.8rem;
+  }
+
+  .btn-sm.btn-primary {
+    border-radius: 999px;
+    font-size: 0.78rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.8rem;
+  }
+</style>
+
+<div class="departments-wrapper">
+  <div class="departments-header">
+    <h3 class="departments-title">Departments</h3>
+    {% if user.is_staff or user.profile and user.profile.role == 'admin' %}
+      <a class="btn btn-primary" href="{% url 'subjects:department_create' %}">
+        Create Department
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="departments-table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in departments %}
+          <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.code }}</td>
+            <td>
+              {% if d.status %}Active{% else %}Inactive{% endif %}
+            </td>
+            <td>
+              <a class="btn btn-sm btn-outline-secondary"
+                 href="{% url 'subjects:subjects_by_department' d.id %}">
+                Subjects
+              </a>
+              {% if user.is_staff or user.profile and user.profile.role == 'admin' %}
+                <a class="btn btn-sm btn-primary"
+                   href="{% url 'subjects:department_edit' d.id %}">
+                  Edit
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

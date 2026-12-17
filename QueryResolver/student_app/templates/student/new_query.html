@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Submit New Query — QueryResolver{% endblock %}
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-muted: #6b7280;
+  }
+
+  .submit-query-wrapper {
+    max-width: 750px;
+    margin: 1.5rem auto;
+  }
+
+  .submit-query-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.2rem;
+  }
+
+  .submit-query-card {
+    border-radius: 1rem !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    border: none;
+  }
+
+  .submit-query-card .card-body {
+    padding: 1.5rem 1.6rem;
+  }
+
+  .submit-query-card label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .submit-query-card input,
+  .submit-query-card textarea,
+  .submit-query-card select {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+    background-color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .submit-query-card input:focus,
+  .submit-query-card textarea:focus,
+  .submit-query-card select:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .submit-query-card .form-text {
+    color: var(--qr-muted);
+    font-size: 0.83rem;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+    min-width: 120px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-secondary {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+</style>
+{% extends "base.html" %}
+{% block title %}Submit Query — QueryResolver{% endblock %}
+{% block content %}
+
+<div class="submit-query-wrapper">
+  <h3 class="submit-query-title">Submit New Query</h3>
+
+  <div class="card submit-query-card">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+          
+          {# Hide admin-only fields from student #}
+          {% if field.name == "target_user" or field.name == "note" or field.name == "status" %}
+              {# Skip these fields completely #}
+              {% continue %}
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for err in field.errors %}
+              <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+        <div class="mb-3">
+          <label class="form-label">Attachments (optional)</label>
+          <input type="file" name="attachments" multiple class="form-control">
+        </div>
+
+        <button class="btn btn-primary">Submit</button>
+        <a href="{% url 'student_app:my_queries' %}" class="btn btn-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

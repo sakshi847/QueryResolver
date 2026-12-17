@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}My Query — {{ query.title }} — QueryResolver{% endblock %}
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+    --qr-muted: #6b7280;
+  }
+
+  .my-query-wrapper {
+    max-width: 900px;
+    margin: 1.5rem auto;
+  }
+
+  .my-query-wrapper h3 {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1rem;
+  }
+
+  .my-query-card,
+  .my-query-discussion-card {
+    border-radius: 1rem !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    border: none;
+  }
+
+  .my-query-card .card-body,
+  .my-query-discussion-card .card-body {
+    padding: 1.4rem 1.5rem;
+  }
+
+  .my-query-meta-line {
+    font-size: 0.8rem;
+    color: var(--qr-muted);
+    margin-bottom: 0.8rem;
+  }
+
+  .my-query-meta-line strong {
+    color: #0f172a;
+  }
+
+  .my-query-card p {
+    font-size: 0.95rem;
+    color: #111827;
+  }
+
+  .my-query-card .small {
+    color: #4b5563;
+  }
+
+  .my-query-discussion-card h5 {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .comment-box {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.8rem 1rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    margin-bottom: 0.75rem;
+  }
+
+  .comment-meta {
+    font-size: 0.78rem;
+    color: var(--qr-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .comment-text {
+    font-size: 0.94rem;
+    color: #111827;
+  }
+
+  .my-query-discussion-card textarea,
+  .my-query-discussion-card input {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+  }
+
+  .my-query-discussion-card textarea:focus,
+  .my-query-discussion-card input:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .my-query-discussion-card label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.5rem;
+    min-width: 110px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+</style>
+
+
+<div class="my-query-wrapper">
+
+  <h3>{{ query.title }}</h3>
+
+  <div class="card my-query-card mb-3">
+    <div class="card-body">
+
+      <p class="small text-muted my-query-meta-line">
+        Category:
+        {% if query.category %}
+          {{ query.category.name }}
+          {% if query.category.department %}
+            ({{ query.category.department.name }})
+          {% endif %}
+        {% else %} — {% endif %}
+        |
+        Priority: {{ query.get_priority_display }}
+        |
+        Status: <strong>{{ query.get_status_display }}</strong>
+      </p>
+
+      <p>{{ query.description|linebreaks }}</p>
+
+      {% if query.subject %}
+        <p class="small">Subject: {{ query.subject }}</p>
+      {% endif %}
+
+      <p class="small mb-1">
+        Assigned to:
+        {% if query.target_user %}
+          {{ query.target_user.get_full_name|default:query.target_user.username }}
+        {% else %}
+          <span class="text-muted">Not assigned yet</span>
+        {% endif %}
+      </p>
+
+      <h6 class="mt-3">Attachments</h6>
+      {% include "attachments/attachment_list.html" with attachments=attachments %}
+
+    </div>
+  </div>
+
+  <div class="card my-query-discussion-card mb-3">
+    <div class="card-body">
+
+      <h5>Discussion</h5>
+
+      {% if comments %}
+        {% for c in comments %}
+          <div class="comment-box">
+            <div class="comment-meta">
+              {{ c.created_by }} • {{ c.created_at|date:"d M Y H:i" }}
+            </div>
+            <div class="comment-text">
+              {{ c.text|linebreaks }}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted">No replies yet.</p>
+      {% endif %}
+
+      <hr>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Reply</label>
+          <textarea name="comment" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Attach files</label>
+          <input type="file" name="attachments" multiple class="form-control">
+        </div>
+
+        <button class="btn btn-primary" type="submit">Post</button>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

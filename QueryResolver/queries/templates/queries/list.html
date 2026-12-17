@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Queries — QueryResolver{% endblock %}
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+  }
+
+  .queries-wrapper {
+    max-width: 1000px;
+    margin: 1.5rem auto;
+  }
+
+  .queries-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+  }
+
+  .queries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .queries-header-text {
+    font-size: 0.9rem;
+    color: #6b7280;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .queries-section-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-top: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: #0f172a;
+  }
+
+  .queries-empty {
+    color: #9ca3af;
+    font-style: italic;
+    margin-top: 0.5rem;
+  }
+</style>
+
+<div class="queries-wrapper">
+  <div class="queries-header">
+    <div>
+      <h3 class="queries-title">Queries</h3>
+      {% if role == "student" %}
+        <div class="queries-header-text">Your queries and their history.</div>
+      {% elif role == "teacher" %}
+        <div class="queries-header-text">Queries assigned to you (open & resolved).</div>
+      {% elif role == "admin" %}
+        <div class="queries-header-text">All queries in the system.</div>
+      {% endif %}
+    </div>
+
+    <a class="btn btn-primary" href="{% url 'queries:create' %}">Create New Query</a>
+  </div>
+
+  {% if open_queries %}
+    <div class="queries-section">
+      <div class="queries-section-title">Open queries</div>
+      {% for q in open_queries %}
+        {% include "includes/query_card.html" with query=q %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if closed_queries %}
+    <div class="queries-section">
+      <div class="queries-section-title">Resolved / Closed</div>
+      {% for q in closed_queries %}
+        {% include "includes/query_card.html" with query=q %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if not open_queries and not closed_queries %}
+    <p class="text-muted queries-empty">No queries to show.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

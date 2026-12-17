@@ -1,0 +1,201 @@
+{# templates/includes/navbar.html #}
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-muted: #6b7280;
+    --qr-nav-bg: #ffffff;
+  }
+
+  .qr-navbar {
+    background: var(--qr-nav-bg) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .qr-navbar .navbar-brand {
+    font-weight: 700;
+    color: var(--qr-primary) !important;
+    letter-spacing: 0.5px;
+    font-size: 1.25rem;
+  }
+
+
+  .qr-navbar .nav-link {
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: #475569 !important;
+    padding-inline: 0.8rem !important;
+    border-radius: 0.4rem;
+    transition: all 0.2s ease;
+  }
+
+  .qr-navbar .nav-link:hover {
+    color: var(--qr-primary-dark) !important;
+    background: rgba(37, 99, 235, 0.08);
+  }
+
+  .qr-navbar .dropdown-menu {
+    border-radius: 0.75rem;
+    padding: 0.4rem 0;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    border: none;
+  }
+
+  .qr-navbar .dropdown-item {
+    font-size: 0.9rem;
+    padding: 0.45rem 1rem;
+    border-radius: 0.4rem;
+  }
+
+  .qr-navbar .dropdown-item:hover {
+    background: rgba(37, 99, 235, 0.08);
+    color: var(--qr-primary-dark);
+  }
+
+  .qr-notif .bi-bell-fill {
+    font-size: 1.2rem;
+  }
+
+  .qr-notif .badge {
+    font-size: 0.65rem;
+    padding: 0.3em 0.45em;
+  }
+
+  .navbar-toggler {
+    border: none;
+  }
+
+  .navbar-toggler:focus {
+    box-shadow: none;
+  }
+</style>
+
+<nav class="navbar navbar-expand-lg qr-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'core:home' %}">QueryResolver</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'core:home' %}">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'queries:list' %}">Queries</a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+
+          <li class="nav-item dropdown me-2 qr-notif">
+            <a class="nav-link dropdown-toggle position-relative" href="#" id="notifMenu"
+               role="button" data-bs-toggle="dropdown">
+              <i class="bi bi-bell-fill"></i>
+              {% if notifications_unread_count %}
+                <span class="position-absolute top-0 start-100 translate-middle badge bg-danger">
+                  {{ notifications_unread_count }}
+                </span>
+              {% endif %}
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end" style="width: 320px;">
+              <li class="dropdown-header fw-bold">Notifications</li>
+
+              {% if notifications_recent %}
+                {% for n in notifications_recent %}
+                  <li>
+                    {% with d=n.get_data %}
+                      {% if d.query_id %}
+                        {% url 'queries:detail' d.query_id as query_url %}
+                        <a class="dropdown-item small"
+                           href="{% url 'notifications:mark_read' n.id %}?next={{ query_url|urlencode }}">
+                          <strong>{{ n.actor|default:"System" }}</strong> — {{ n.verb }}<br>
+                          <span class="text-muted small">{{ n.created_at|timesince }} ago</span>
+                        </a>
+                      {% else %}
+                        <span class="dropdown-item-text small">
+                          <strong>{{ n.actor|default:"System" }}</strong> — {{ n.verb }}<br>
+                          <span class="text-muted small">{{ n.created_at|timesince }} ago</span>
+                        </span>
+                      {% endif %}
+                    {% endwith %}
+                  </li>
+                {% endfor %}
+
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <a class="dropdown-item text-center small" href="{% url 'notifications:list' %}">
+                    View all
+                  </a>
+                </li>
+
+              {% else %}
+                <li>
+                  <span class="dropdown-item-text text-muted small">No notifications</span>
+                </li>
+              {% endif %}
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userMenu"
+               role="button" data-bs-toggle="dropdown">
+              {{ user.get_full_name|default:user.username }}
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profile</a></li>
+              <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+
+              {% if user.is_staff or user.is_superuser %}
+                <li>
+                  <a class="dropdown-item" href="{% url 'accounts:admin_create_user' %}">
+                    Create Admin/Teacher
+                  </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+              {% endif %}
+
+              <li>
+                <form method="post" action="{% url 'accounts:logout' %}" class="px-3">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-link dropdown-item p-0">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+
+        {% else %}
+
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:login' %}">Login</a>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="signupMenu"
+               role="button" data-bs-toggle="dropdown">
+              Register
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href="{% url 'accounts:register_student' %}">
+                  Register as Student
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item disabled" href="#">Admin (admin-only)</a>
+              </li>
+            </ul>
+          </li>
+
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

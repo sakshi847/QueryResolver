@@ -1,0 +1,15 @@
+Hello {{ user.get_full_name|default:user.username }},
+
+Good news! Your query has been marked as RESOLVED.
+
+Details:
+- Query ID: {{ query.pk }}
+- Title: {{ query.title }}
+- Previous status: {{ old_status }}
+- Current status: {{ query.get_status_display }}
+
+Please log in to QueryResolver to review the response from the department/teacher/admin.
+If you still face issues, you can raise a follow-up query.
+
+Thank you,
+QueryResolver System

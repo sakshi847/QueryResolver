@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Home — Query Resolver for College{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;        
+    --qr-primary-soft: #dbeafe;   
+    --qr-primary-dark: #1d4ed8;  
+    --qr-bg-soft: #f3f4f6;        
+  }
+
+  .hero-section {
+    background: linear-gradient(
+      135deg,
+      var(--qr-primary-soft),
+      #ffffff
+    );
+    border-radius: 1rem;
+    padding: 3rem 1.5rem;
+  }
+
+  .hero-title {
+    color: #0f172a;
+  }
+
+  .hero-subtitle {
+    max-width: 640px;
+    margin: 0 auto;
+    color: #4b5563;
+  }
+
+  .hero-cta {
+    margin-top: 0.75rem;
+  }
+
+  /* Role cards layout */
+  .role-cards-row {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .role-card {
+    border-radius: 1rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    background: #ffffff;
+  }
+
+  .role-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  }
+
+  .role-label {
+    letter-spacing: 0.08em;
+  }
+
+  /* Make outline button match theme */
+  .btn-outline-primary {
+    border-color: var(--qr-primary);
+    color: var(--qr-primary);
+  }
+
+  .btn-outline-primary:hover {
+    background-color: var(--qr-primary);
+    color: #ffffff;
+  }
+
+  /* Ensure primary buttons use same shade */
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+</style>
+
+<div class="py-5">
+  <div class="text-center mb-5 hero-section">
+    <h1 class="display-5 fw-semibold mb-3 hero-title">
+      Welcome to QueryResolver
+    </h1>
+    <p class="lead mb-4 hero-subtitle">
+      A unified portal for students, teachers, and admin to submit, track, and resolve college queries.
+    </p>
+
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary btn-lg px-4 hero-cta" href="{% url 'core:dashboard_redirect' %}">
+        Go to Dashboard
+      </a>
+    {% else %}
+      <p class="text-muted small mb-0">
+        Choose your role to continue
+      </p>
+    {% endif %}
+  </div>
+
+  {% if not user.is_authenticated %}
+    <div class="row justify-content-center g-4 role-cards-row">
+      <!-- Student Card -->
+      <div class="col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm border-0 role-card">
+          <div class="card-body d-flex flex-column">
+            <h6 class="text-uppercase small fw-semibold text-primary mb-2 role-label">
+              Students
+            </h6>
+            <h5 class="card-title mb-2">Raise Your Queries</h5>
+            <p class="card-text small text-muted mb-4">
+              Submit academic, exam, or administrative queries and track responses from teachers or admin.
+            </p>
+            <div class="mt-auto">
+              <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm w-100 mb-2">
+                Student Login
+              </a>
+              <a href="{% url 'accounts:register_student' %}"
+                 class="btn btn-outline-primary btn-sm w-100">
+                New student? Sign up
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Card -->
+      <div class="col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm border-0 role-card">
+          <div class="card-body d-flex flex-column">
+            <h6 class="text-uppercase small fw-semibold text-primary mb-2 role-label">
+              Teachers
+            </h6>
+            <h5 class="card-title mb-2">Respond &amp; Guide</h5>
+            <p class="card-text small text-muted mb-4">
+              View student queries, respond to them, or forward them to Admin / Exam department.
+            </p>
+            <div class="mt-auto">
+              <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm w-100">
+                Teacher Login
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Card -->
+      <div class="col-md-4 col-lg-3">
+        <div class="card h-100 shadow-sm border-0 role-card">
+          <div class="card-body d-flex flex-column">
+            <h6 class="text-uppercase small fw-semibold text-primary mb-2 role-label">
+              Admin
+            </h6>
+            <h5 class="card-title mb-2">Manage &amp; Monitor</h5>
+            <p class="card-text small text-muted mb-3">
+              Manage users, categories, assign queries, and view overall reports and trends.
+            </p>
+            <div class="mt-auto">
+              <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm w-100 mb-2">
+                Admin Login
+              </a>
+              <span class="small text-muted d-block">
+                Admin accounts are created by existing admins.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

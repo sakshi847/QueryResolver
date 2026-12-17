@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — QueryResolver{% endblock %}
+
+{% block content %}
+
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+    --qr-card-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  .student-dashboard-wrapper {
+    max-width: 1100px;
+    margin: 1.5rem auto;
+  }
+
+  .student-dashboard-header h1 {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .student-dashboard-header p {
+    font-size: 0.95rem;
+    color: #6b7280;
+  }
+
+  .stat-card {
+    border-radius: 1rem !important;
+    box-shadow: var(--qr-card-shadow) !important;
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 55%);
+    pointer-events: none;
+  }
+
+  .stat-card .card-body {
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat-card h6 {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-card h2 {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .actions-card {
+    border-radius: 1rem !important;
+    box-shadow: var(--qr-card-shadow) !important;
+    border: none;
+  }
+
+  .actions-card h6 {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.72rem;
+    color: #9ca3af;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.6rem;
+    font-weight: 500;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-outline-secondary {
+    border-radius: 0.6rem;
+    font-weight: 500;
+  }
+
+  h4.mb-3 {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .table-responsive {
+    border-radius: 0.9rem;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    background: #ffffff;
+    padding: 0.4rem 0.4rem 0.2rem 0.4rem;
+  }
+
+  table.table {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+
+  table.table thead th {
+    background-color: #f1f5f9;
+    border-bottom: 2px solid #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  table.table tbody td {
+    vertical-align: middle;
+    color: #475569;
+  }
+
+  table.table tbody tr:hover {
+    background-color: #f8fafc;
+  }
+
+  .badge.text-uppercase.small {
+    border-radius: 999px;
+    padding-inline: 0.7rem;
+    padding-block: 0.25rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    background-color: #bfdbfe !important;
+  }
+
+  .btn-outline-primary.btn-sm {
+    border-radius: 999px;
+    font-size: 0.8rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.9rem;
+  }
+
+  .text-muted a {
+    color: var(--qr-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .text-muted a:hover {
+    text-decoration: underline;
+    color: --qr-primary-dark;
+  }
+</style>
+<div class="student-dashboard-wrapper">
+  <div class="row mb-4 student-dashboard-header">
+    <div class="col">
+      <h1 class="h3">Student Dashboard</h1>
+      <p class="text-muted mb-0">
+        Welcome, {{ request.user.first_name|default:request.user.username }}.
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body text-center">
+          <h6>Total Queries Raised</h6>
+          <h2>{{ total|default:"0" }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body text-center">
+          <h6>Resolved / Closed</h6>
+          <h2>{{ resolved|default:"0" }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm actions-card">
+        <div class="card-body text-center">
+          <h6>Actions</h6>
+          <a href="{% url 'student_app:new_query' %}" class="btn btn-primary w-100 mb-2">
+            Raise New Query
+          </a>
+          <a href="{% url 'student_app:my_queries' %}" class="btn btn-outline-secondary w-100">
+            View My Queries
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="mb-3">Open Queries (New / Pending / In Review)</h4>
+  {% if open_queries %}
+    <div class="table-responsive mb-4">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in open_queries %}
+            <tr>
+              <td>{{ q.title }}</td>
+
+              <td>
+                {% if q.category %}
+                  {{ q.category.name }}
+                  {% if q.category.department %}
+                    ({{ q.category.department.name }})
+                  {% endif %}
+                {% else %} — {% endif %}
+              </td>
+
+              <td class="text-capitalize">{{ q.get_priority_display }}</td>
+
+              <td>
+                <span class="badge bg-info text-dark small">{{ q.get_status_display }}</span>
+              </td>
+
+              <td class="small text-muted">{{ q.created_at|date:"d M Y H:i" }}</td>
+
+              <td class="text-end">
+                <a href="{% url 'student_app:query_detail' q.id %}" class="btn btn-sm btn-outline-primary">
+                  View
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No open queries.</p>
+  {% endif %}
+
+  <h4 class="mb-3 mt-4">Resolved / Closed Queries</h4>
+  {% if resolved_queries %}
+    <div class="table-responsive mb-4">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in resolved_queries %}
+            <tr>
+              <td>{{ q.title }}</td>
+
+              <td>
+                {% if q.category %}
+                  {{ q.category.name }}
+                  {% if q.category.department %}
+                    ({{ q.category.department.name }})
+                  {% endif %}
+                {% else %} — {% endif %}
+              </td>
+
+              <td class="text-capitalize">{{ q.get_priority_display }}</td>
+
+              <td>
+                <span class="badge bg-info text-dark small">{{ q.get_status_display }}</span>
+              </td>
+
+              <td class="small text-muted">{{ q.created_at|date:"d M Y H:i" }}</td>
+
+              <td class="text-end">
+                <a href="{% url 'student_app:query_detail' q.id %}" class="btn btn-sm btn-outline-primary">
+                  View
+                </a>
+              </td>
+
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No resolved queries yet.</p>
+  {% endif %}
+
+  <h4 class="mb-3">Faculty Directory</h4>
+
+  {% if teachers_list %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Teacher</th>
+            <th>Email</th>
+            <th>Department</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers_list %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ t.user.get_full_name|default:t.user.username }}</td>
+              <td>{{ t.user.email|default:"—" }}</td>
+              <td>{{ t.department.name|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No teachers found.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

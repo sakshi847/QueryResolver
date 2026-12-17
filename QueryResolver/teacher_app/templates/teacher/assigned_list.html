@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Assigned Queries — Teacher — QueryResolver{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+  }
+
+  .assigned-queries-wrapper {
+    max-width: 1000px;
+    margin: 1.5rem auto;
+  }
+
+  .assigned-queries-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .assigned-queries-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .assigned-queries-subtext {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  .assigned-empty {
+    color: #9ca3af;
+    font-style: italic;
+    margin-top: 0.75rem;
+  }
+</style>
+
+<div class="assigned-queries-wrapper">
+  <div class="assigned-queries-header">
+    <h3 class="assigned-queries-title">Assigned Queries</h3>
+    <p class="assigned-queries-subtext mb-0">
+      Queries that are currently assigned to you.
+    </p>
+  </div>
+
+  {% if queries %}
+    {% for q in queries %}
+      {% include "includes/query_card.html" with query=q %}
+    {% endfor %}
+  {% else %}
+    <p class="text-muted assigned-empty">No assigned queries yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

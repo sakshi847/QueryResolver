@@ -1,0 +1,57 @@
+{# attachments/templates/attachments/attachment_list.html #}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+  }
+
+  .attachment-item {
+    background: #ffffff;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s ease;
+  }
+
+  .attachment-item:hover {
+    background: var(--qr-bg-soft);
+  }
+
+  .attachment-left a {
+    text-decoration: none;
+    font-weight: 500;
+    color: var(--qr-primary);
+  }
+
+  .attachment-left a:hover {
+    color: var(--qr-primary-dark);
+    text-decoration: underline;
+  }
+
+  .attachment-meta {
+    font-size: 0.82rem;
+    color: #6b7280;
+  }
+</style>
+
+<ul class="list-unstyled">
+  {% for a in attachments %}
+    <li class="mb-2">
+      <div class="attachment-item">
+        <div class="attachment-left">
+          <a href="{% url 'attachments:download' a.pk %}">{{ a.original_name }}</a>
+          <div class="attachment-meta">
+            {{ a.size|filesizeformat }} • {{ a.created_at|date:"Y-m-d H:i" }}
+          </div>
+        </div>
+      </div>
+    </li>
+  {% empty %}
+    <li class="text-muted">No attachments.</li>
+  {% endfor %}
+</ul>

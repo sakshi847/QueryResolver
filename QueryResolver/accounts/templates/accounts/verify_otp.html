@@ -1,0 +1,8 @@
+<form method="post" class="card p-4 shadow-sm">
+  {% csrf_token %}
+  <h4 class="mb-3 text-center">Verify OTP</h4>
+  <input type="text" name="otp" class="form-control mb-3" placeholder="Enter OTP" required>
+  <button class="btn btn-success w-100">Verify OTP</button>
+</form>
+
+

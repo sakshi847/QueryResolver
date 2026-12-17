@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Create Category | Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+
+      <h4 class="fw-bold mb-3">Create New Category</h4>
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Category Name</label>
+          <input type="text" name="name" class="form-control" placeholder="Enter category name" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Department</label>
+          <select name="department" id="department" class="form-select">
+  <option value="">-- Select Department --</option>
+  {% for dept in departments %}
+    <option value="{{ dept.id }}">{{ dept.name }} ({{ dept.code }})</option>
+  {% endfor %}
+</select>
+
+         
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Description (optional)</label>
+          <textarea name="description" class="form-control" rows="3" placeholder="Enter description..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check2-circle"></i> Save Category
+        </button>
+        <a href="{% url 'admin_app:categories' %}" class="btn btn-secondary ms-2">
+          Cancel
+        </a>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

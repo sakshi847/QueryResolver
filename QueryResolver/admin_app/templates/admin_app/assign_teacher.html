@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Assign Teacher to Subject — QueryResolver{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+  }
+
+  .assign-container {
+    max-width: 650px;
+    margin: 1.5rem auto;
+    background: #ffffff;
+    padding: 2rem 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+  }
+
+  .assign-title {
+    text-align: center;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.5rem;
+  }
+
+  .assign-container label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+  }
+
+  .assign-container select {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+    width: 100%;
+    background-color: #ffffff;
+  }
+
+  .assign-container select:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    padding: 0.55rem 1.2rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    min-width: 120px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-link {
+    font-weight: 500;
+    text-decoration: none;
+    margin-left: 0.5rem;
+  }
+
+  .btn-link:hover {
+    text-decoration: underline;
+  }
+
+  .assign-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+</style>
+
+<div class="assign-container">
+  <h1 class="assign-title">Assign Teacher to Subject</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">Teacher</label>
+      {{ form.teacher }}
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Subject</label>
+      {{ form.subject }}
+    </div>
+
+    <div class="assign-actions">
+      <button type="submit" class="btn btn-primary">Assign</button>
+      <a href="{% url 'admin_app:dashboard' %}" class="btn btn-link">Back</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

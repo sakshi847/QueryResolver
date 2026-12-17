@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-unread-bg: #eef4ff;
+    --qr-card-shadow: rgba(15, 23, 42, 0.06);
+  }
+
+  .notifications-container {
+    max-width: 750px;
+    margin: 1.5rem auto;
+  }
+
+  .notifications-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.2rem;
+  }
+
+  .notification-item {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 4px 16px var(--qr-card-shadow);
+    margin-bottom: 0.9rem;
+    transition: background 0.2s ease;
+  }
+
+  .notification-unread {
+    background: var(--qr-unread-bg) !important;
+  }
+
+  .notif-meta {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+  }
+
+  .notif-actor {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .notif-verb {
+    color: #374151;
+  }
+
+  .notif-link a {
+    font-size: 0.85rem;
+    color: var(--qr-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .notif-link a:hover {
+    text-decoration: underline;
+    color: var(--qr-primary-dark);
+  }
+
+  .notif-actions {
+    margin-top: 0.5rem;
+  }
+
+  .btn-primary.btn-sm {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    padding: 0.32rem 0.8rem;
+    font-size: 0.78rem;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+</style>
+
+<div class="notifications-container">
+  <h3 class="notifications-title">Notifications</h3>
+
+  {% for n in notifications %}
+    <div class="notification-item {% if n.unread %}notification-unread{% endif %}">
+      <div class="notif-meta">{{ n.created_at|date:"Y-m-d H:i" }}</div>
+
+      <div>
+        <span class="notif-actor">{{ n.actor|default:"System" }}</span>
+        <span class="notif-verb">— {{ n.verb }}</span>
+      </div>
+
+      {# Role-aware link to query detail based on stored data.query_id #}
+      {% with d=n.get_data %}
+        {% if d.query_id %}
+          {% if user.is_authenticated and user.profile and user.profile.role == "student" %}
+            {% url 'student_app:query_detail' d.query_id as query_url %}
+          {% elif user.is_authenticated and user.profile and user.profile.role == "teacher" %}
+            {% url 'teacher_app:query_detail' d.query_id as query_url %}
+          {% else %}
+            {# Fallback: admin / others #}
+            {% url 'queries:detail' d.query_id as query_url %}
+          {% endif %}
+
+          <div class="notif-link mt-1">
+            <a href="{% url 'notifications:mark_read' n.id %}?next={{ query_url|urlencode }}">
+              View related query
+            </a>
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% if n.unread %}
+        <div class="notif-actions">
+          <a class="btn btn-sm btn-primary"
+             href="{% url 'notifications:mark_read' n.id %}?next={{ request.path }}">
+            Mark read
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+  {% empty %}
+    <p class="text-muted">No notifications.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

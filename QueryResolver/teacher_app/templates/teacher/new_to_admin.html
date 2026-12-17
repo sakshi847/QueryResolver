@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}New Admin/Exam Ticket — QueryResolver{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-muted: #6b7280;
+  }
+
+  .new-ticket-wrapper {
+    max-width: 750px;
+    margin: 1.5rem auto;
+  }
+
+  .new-ticket-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.4rem;
+  }
+
+  .ticket-card {
+    border-radius: 1rem !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    border: none;
+    padding: 1.7rem 1.6rem;
+  }
+
+  .ticket-card label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .ticket-card input,
+  .ticket-card textarea,
+  .ticket-card select {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+    background-color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .ticket-card input:focus,
+  .ticket-card textarea:focus,
+  .ticket-card select:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+    font-weight: 500;
+    min-width: 110px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-secondary {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+</style>
+
+<div class="new-ticket-wrapper">
+  <h3 class="new-ticket-title">Create Ticket for Admin / Exam</h3>
+
+  <div class="card ticket-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}
+            <div class="text-danger small">{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="mb-3">
+        <label class="form-label">Attach files (optional)</label>
+        <input type="file" name="attachments" multiple class="form-control">
+        <div class="form-text text-muted">PDF, JPG, PNG supported.</div>
+      </div>
+
+      <button class="btn btn-primary" type="submit">Send</button>
+      <a class="btn btn-secondary ms-2" href="{% url 'teacher_app:dashboard' %}">Cancel</a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

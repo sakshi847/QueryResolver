@@ -1,0 +1,18 @@
+# Python / Virtualenv
+myenv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment & Local Database
+.env
+QueryResolver/.env
+QueryResolver/db.sqlite3
+
+# Collected Static & Local Media Uploads
+QueryResolver/staticfiles/
+QueryResolver/attachments/20*/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Respond — QueryResolver{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-muted: #6b7280;
+  }
+
+  .respond-wrapper {
+    max-width: 750px;
+    margin: 1.5rem auto;
+  }
+
+  .respond-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.4rem;
+  }
+
+  .respond-subtitle {
+    font-size: 0.9rem;
+    color: var(--qr-muted);
+    margin-bottom: 1.2rem;
+  }
+
+  .respond-card {
+    border-radius: 1rem !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    border: none;
+    padding: 1.7rem 1.6rem;
+  }
+
+  .respond-card label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .respond-card input,
+  .respond-card textarea,
+  .respond-card select {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+    background-color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .respond-card input:focus,
+  .respond-card textarea:focus,
+  .respond-card select:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .respond-card .form-text {
+    color: var(--qr-muted);
+    font-size: 0.83rem;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+    font-weight: 500;
+    min-width: 130px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-secondary {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+</style>
+
+<div class="respond-wrapper">
+  <h4 class="respond-title">Respond to: {{ query.title }}</h4>
+  <p class="respond-subtitle">
+    Add your reply, internal notes, or updates and optionally attach supporting files.
+  </p>
+
+  <div class="card respond-card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}
+            <div class="text-danger small">{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="mb-3">
+        <label class="form-label">Attach files (optional)</label>
+        <input type="file" name="attachments" multiple class="form-control">
+        <div class="form-text">You can upload multiple files (PDF, PNG, JPG, etc.).</div>
+      </div>
+
+      <button class="btn btn-primary" type="submit">Post Response</button>
+      <a class="btn btn-secondary ms-2" href="{% url 'teacher_app:query_detail' query.id %}">Cancel</a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

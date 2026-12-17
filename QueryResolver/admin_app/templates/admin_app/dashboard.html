@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — QueryResolver{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+    --qr-card-bg: #ffffff;
+  }
+
+  .admin-dashboard-wrapper {
+    max-width: 1100px;
+    margin: 1.5rem auto;
+  }
+
+  .admin-dashboard-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    border-radius: 1rem !important;
+    background: var(--qr-card-bg);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 55%);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+
+  .stat-card .card-body {
+    position: relative;
+    z-index: 1;
+    padding: 1.2rem 1rem 1.1rem 1rem;
+  }
+
+  .stat-card h6 {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-card h3 {
+    margin: 0;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .stat-card h3 span {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #6b7280;
+  }
+
+  .dashboard-actions {
+    margin-bottom: 1.5rem;
+  }
+
+  .dashboard-actions .btn {
+    border-radius: 999px;
+    font-size: 0.9rem;
+    padding-inline: 0.95rem;
+    padding-block: 0.45rem;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    font-weight: 500;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-outline-primary {
+    border-color: var(--qr-primary);
+    color: var(--qr-primary);
+    font-weight: 500;
+  }
+
+  .btn-outline-primary:hover {
+    background-color: var(--qr-primary);
+    color: #ffffff;
+  }
+
+  .btn-outline-secondary {
+    font-weight: 500;
+  }
+
+  .btn-outline-dark {
+    font-weight: 500;
+  }
+
+  .recent-actions-title {
+    margin-top: 1.5rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .table-responsive {
+    margin-top: 0.75rem;
+    border-radius: 0.75rem;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    padding: 0.5rem 0.5rem 0.2rem 0.5rem;
+  }
+
+  table.table {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+
+  table.table thead th {
+    background-color: #f1f5f9;
+    border-bottom: 2px solid #e2e8f0;
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  table.table tbody td {
+    color: #475569;
+    vertical-align: middle;
+  }
+
+  table.table tbody tr:hover {
+    background-color: #f8fafc;
+  }
+
+  .text-muted {
+    color: #9ca3af !important;
+  }
+</style>
+
+<div class="admin-dashboard-wrapper">
+  <h1 class="mb-4 admin-dashboard-title">Admin Dashboard</h1>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Total Users</h6>
+          <h3>{{ users_count|default:"0" }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Total Queries</h6>
+          <h3>{{ queries_count|default:"0" }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Unresolved Queries</h6>
+          <h3>{{ unresolved_count|default:"0" }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm stat-card">
+        <div class="card-body text-center">
+          <h6 class="text-muted">Categories</h6>
+          <h3>{{ categories_count|default:"0" }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-4 dashboard-actions">
+    <a href="{% url 'admin_app:users' %}" class="btn btn-primary me-2">Manage Users</a>
+    <a href="{% url 'admin_app:assign_teacher' %}" class="btn btn-outline-primary me-2">Assign Teacher to Subject</a>
+    <a href="{% url 'admin_app:categories' %}" class="btn btn-outline-secondary me-2">Manage Categories</a>
+    <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-dark">Reports &amp; Analytics</a>
+  </div>
+
+  <h4 class="recent-actions-title">Recent Admin Actions</h4>
+  {% if recent_logs %}
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Action</th>
+            <th>By</th>
+            <th>Target</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent_logs %}
+            <tr>
+              <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+              <td>{{ log.get_action_display }}</td>
+              <td>{{ log.performed_by }}</td>
+              <td>{{ log.target }}</td>
+              <td>{{ log.note|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No admin actions logged yet.</p>
+  {% endif %}
+
+  <h4 class="recent-actions-title mt-4">Faculty Directory</h4>
+  {% if teachers_list %}
+    <div class="table-responsive">
+      <table class="table table-sm table-striped align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Teacher</th>
+            <th>Email</th>
+            <th>Department</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers_list %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>{{ t.user.get_full_name|default:t.user.username }}</td>
+              <td>{{ t.user.email|default:"—" }}</td>
+              <td>{{ t.department.name|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No teachers created yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

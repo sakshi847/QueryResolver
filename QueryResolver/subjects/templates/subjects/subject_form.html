@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{% if subject %}Edit Subject{% else %}Create Subject{% endif %}{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-muted: #6b7280;
+  }
+
+  .subject-form-wrapper {
+    max-width: 700px;
+    margin: 1.5rem auto;
+  }
+
+  .subject-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.4rem;
+  }
+
+  .subject-card {
+    border-radius: 1rem !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    border: none;
+    padding: 1.7rem 1.6rem;
+  }
+
+  .subject-card label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  .subject-card input,
+  .subject-card select,
+  .subject-card textarea {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+    background-color: #ffffff;
+    font-size: 0.95rem;
+  }
+
+  .subject-card input:focus,
+  .subject-card textarea:focus,
+  .subject-card select:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    border-radius: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+    font-weight: 500;
+    min-width: 120px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-secondary {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+</style>
+
+<div class="subject-form-wrapper">
+  <h3 class="subject-title">
+    {% if subject %}Edit Subject{% else %}Create Subject{% endif %}
+  </h3>
+
+  <div class="card subject-card">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}
+            <div class="text-danger small">{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn btn-secondary ms-2" href="{% url 'subjects:subjects_list' %}">Cancel</a>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}How to Register{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-primary-soft: #dbeafe;
+  }
+
+  .info-container {
+    max-width: 650px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 2rem 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  .info-container h3 {
+    color: #0f172a;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .info-container p {
+    font-size: 0.95rem;
+    color: #374151;
+    margin-bottom: 1rem;
+  }
+
+  .info-container a {
+    color: var(--qr-primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .info-container a:hover {
+    text-decoration: underline;
+    color: var(--qr-primary-dark);
+  }
+
+  .info-highlight {
+    background: var(--qr-primary-soft);
+    padding: 0.8rem 1rem;
+    border-left: 4px solid var(--qr-primary);
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+  }
+</style>
+
+<div class="info-container mt-4">
+  <h3>How to Register</h3>
+
+  <div class="info-highlight">
+    <p><strong>Students:</strong> use 
+      <a href="{% url 'accounts:register_student' %}">student registration</a>.
+    </p>
+  </div>
+
+  <div class="info-highlight">
+    <p><strong>Teachers:</strong> your account will be created directly by admin.  
+       Please contact your department admin.</p>
+  </div>
+
+  <div class="info-highlight">
+    <p><strong>Admins:</strong> admin accounts are created by existing admins.</p>
+  </div>
+</div>
+
+{% endblock %}

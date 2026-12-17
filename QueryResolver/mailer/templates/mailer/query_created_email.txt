@@ -1,0 +1,15 @@
+Hello {{ user.get_full_name|default:user.username }},
+
+Your query has been submitted successfully in QueryResolver.
+
+Details:
+- Query ID: {{ query.pk }}
+- Title: {{ query.title }}
+- Category: {{ query.category }}
+- Priority: {{ query.priority }}
+- Current status: {{ query.get_status_display }}
+
+You can log in to the system to view updates and add more information if needed.
+
+Thank you,
+QueryResolver System

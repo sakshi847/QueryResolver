@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Create Query — QueryResolver{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-success: #16a34a;
+    --qr-success-dark: #15803d;
+    --qr-muted: #6b7280;
+  }
+
+  .create-query-container {
+    max-width: 750px;
+    margin: 1.5rem auto;
+  }
+
+  .create-query-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.2rem;
+  }
+
+  .create-query-card {
+    border-radius: 1rem !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  form label.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+  }
+
+  form input,
+  form textarea,
+  form select {
+    border-radius: 0.5rem !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 0.55rem !important;
+    background: #ffffff;
+  }
+
+  form input:focus,
+  form textarea:focus,
+  form select:focus {
+    border-color: var(--qr-primary) !important;
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .form-text {
+    color: var(--qr-muted);
+    font-size: 0.85rem;
+  }
+
+  .btn-success {
+    background-color: var(--qr-success) !important;
+    border-color: var(--qr-success) !important;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+
+  .btn-success:hover {
+    background-color: var(--qr-success-dark) !important;
+    border-color: var(--qr-success-dark) !important;
+  }
+
+  .btn-secondary {
+    border-radius: 0.5rem;
+    font-weight: 500;
+    padding-inline: 1rem;
+    padding-block: 0.55rem;
+  }
+</style>
+
+<div class="create-query-container">
+  <h3 class="create-query-title">Create Query</h3>
+
+  <div class="card create-query-card">
+    <div class="card-body">
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for err in field.errors %}
+              <div class="text-danger small">{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+
+        <div class="mb-3">
+          <label class="form-label">Attach files (optional)</label>
+          <input type="file" name="attachments" multiple class="form-control">
+          <div class="form-text">You can upload multiple files (PDF, PNG, JPG).</div>
+        </div>
+
+        <button class="btn btn-success" type="submit">Create</button>
+        <a class="btn btn-secondary ms-2" href="{% url 'queries:list' %}">Cancel</a>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

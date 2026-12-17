@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Reports — QueryResolver{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Reports & Analytics</h3>
+  <div>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:export_summary_csv' %}">
+      Export Summary CSV
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'reports:export_departments_csv' %}">
+      Export Dept CSV
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card p-3 mb-3">
+  <h6>Total queries</h6>
+  <p class="display-6 mb-0">{{ total_queries }}</p>
+  <small class="text-muted">
+    Resolved / Closed: {{ resolved_count }} • Pending / Open: {{ pending_count }}
+  </small>
+  <div class="mt-2">
+    <strong>Avg resolution time:</strong>
+    <div>{{ avg_resolution_str|default_if_none:"N/A" }}</div>
+  </div>
+</div>
+
+
+    <div class="card p-3">
+      <h6>Top Assignees</h6>
+      <ul class="list-group">
+        {% for a in top_assignees %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            {{ a.username }}
+            <span class="badge bg-primary rounded-pill">{{ a.count }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">No assigned queries yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card mb-3 p-3" style="height:260px;">
+      <h6>Category Breakdown</h6>
+      <div style="position:relative; height:200px;">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card p-3" style="height:260px;">
+      <h6>Department Breakdown</h6>
+      <div style="position:relative; height:200px;">
+        <canvas id="deptChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ block.super }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+  <script>
+    (function () {
+      
+      const catLabels = [
+        {% for key, value in category_counts.items %}
+          "{{ key }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      const catData = [
+        {% for key, value in category_counts.items %}
+          {{ value }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+
+      const deptLabels = [
+        {% for d in dept_breakdown %}
+          "{{ d.department }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+      const deptData = [
+        {% for d in dept_breakdown %}
+          {{ d.count }}{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ];
+
+      const catCanvas = document.getElementById("categoryChart");
+      if (catCanvas && catLabels.length > 0) {
+        const catColors = [
+          "#4e79a7", // blue
+          "#f28e2b", // orange
+          "#e15759", // red
+          "#76b7b2", // teal
+          "#59a14f", // green
+          "#edc948", // yellow
+          "#b07aa1", // purple
+          "#ff9da7", // pink
+          "#9c755f", // brown
+          "#bab0ab"  // gray
+        ];
+
+        new Chart(catCanvas.getContext("2d"), {
+          type: "doughnut",
+          data: {
+            labels: catLabels,
+            datasets: [{
+              data: catData,
+              backgroundColor: catLabels.map((_, i) => catColors[i % catColors.length]),
+              borderColor: "#ffffff",
+              borderWidth: 2
+            }]
+          },
+          plugins: [ChartDataLabels],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom" },
+
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.label || "";
+                    const value = context.parsed;
+                    const dataArr = context.dataset.data;
+                    const total = dataArr.reduce((a, b) => a + b, 0);
+                    const percent = total ? ((value / total) * 100).toFixed(1) : 0;
+                    return `${label}: ${value} (${percent}%)`;
+                  }
+                }
+              },
+
+              datalabels: {
+                color: "#000",
+                font: {
+                  weight: "bold",
+                  size: 11
+                },
+                formatter: function (value, ctx) {
+                  const dataArr = ctx.dataset.data;
+                  const total = dataArr.reduce((a, b) => a + b, 0);
+                  const percent = total ? (value / total) * 100 : 0;
+                  return percent > 0 ? percent.toFixed(1) + "%" : "";
+                }
+              }
+            }
+          }
+        });
+      }
+
+      const deptCanvas = document.getElementById("deptChart");
+      if (deptCanvas && deptLabels.length > 0) {
+        const deptColors = [
+          "#4e79a7",
+          "#f28e2b",
+          "#e15759",
+          "#76b7b2",
+          "#59a14f",
+          "#edc948",
+          "#b07aa1",
+          "#ff9da7",
+          "#9c755f",
+          "#bab0ab"
+        ];
+
+        new Chart(deptCanvas.getContext("2d"), {
+          type: "bar",
+          data: {
+            labels: deptLabels,
+            datasets: [{
+              label: "Queries per department",
+              data: deptData,
+              backgroundColor: deptLabels.map((_, i) => deptColors[i % deptColors.length]),
+              borderColor: "#ffffff",
+              borderWidth: 1.5
+            }]
+          },
+          plugins: [ChartDataLabels],
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+
+              tooltip: {
+                callbacks: {
+                  label: function (context) {
+                    const label = context.label || "";
+                    const value = context.parsed.x; 
+                    const dataArr = context.dataset.data;
+                    const total = dataArr.reduce((a, b) => a + b, 0);
+                    const percent = total ? ((value / total) * 100).toFixed(1) : 0;
+                    return `${label}: ${value} (${percent}%)`;
+                  }
+                }
+              },
+
+              datalabels: {
+                anchor: "end",
+                align: "right",
+                color: "#000",
+                font: {
+                  weight: "bold",
+                  size: 10
+                },
+                formatter: function (value, ctx) {
+                  const dataArr = ctx.dataset.data;
+                  const total = dataArr.reduce((a, b) => a + b, 0);
+                  const percent = total ? (value / total) * 100 : 0;
+                  return percent > 0 ? percent.toFixed(1) + "%" : "";
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { precision: 0 }
+              }
+            }
+          }
+        });
+      }
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+  }
+
+  .profile-card {
+    max-width: 600px;
+    margin: 1.5rem auto;
+    background: #ffffff;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+  }
+
+  .profile-card h3 {
+    text-align: center;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.4rem;
+  }
+
+  .profile-list .list-group-item {
+    border: none;
+    padding: 0.85rem 1rem;
+    background: var(--qr-bg-soft);
+    border-radius: 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .profile-list strong {
+    color: #0f172a;
+  }
+
+  .btn-secondary {
+    background: #64748b !important;
+    border-color: #64748b !important;
+    padding: 0.55rem 1.2rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+
+  .btn-secondary:hover {
+    background: #475569 !important;
+    border-color: #475569 !important;
+  }
+</style>
+
+<div class="profile-card">
+  <h3>My Profile</h3>
+
+  <ul class="list-group profile-list">
+    <li class="list-group-item">
+      <strong>Username:</strong> {{ user.username }}
+    </li>
+    <li class="list-group-item">
+      <strong>Name:</strong>
+{{ user.first_name }}
+{% if profile.middle_name %} {{ profile.middle_name }} {% endif %}
+{{ user.last_name }}
+
+    </li>
+    <li class="list-group-item">
+      <strong>Email:</strong> {{ user.email }}
+    </li>
+    <li class="list-group-item">
+      <strong>Role:</strong>
+      {% if profile %}
+        {{ profile.role }}
+      {% else %}
+        N/A
+      {% endif %}
+    </li>
+  </ul>
+
+  <p class="text-center mt-4">
+    <a class="btn btn-secondary" href="{% url 'accounts:edit_profile' %}">Edit Profile</a>
+  </p>
+</div>
+
+{% endblock %}

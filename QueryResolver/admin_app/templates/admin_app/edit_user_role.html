@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Edit User Role — QueryResolver{% endblock %}
+
+{% block content %}
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+    --qr-bg-soft: #f8fafc;
+  }
+
+  .edit-user-container {
+    max-width: 750px;
+    margin: 1.5rem auto;
+  }
+
+  .edit-user-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 0.75rem;
+  }
+
+  .edit-user-meta {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    margin-bottom: 1.2rem;
+    font-size: 0.92rem;
+  }
+
+  .edit-user-meta strong {
+    color: #0f172a;
+  }
+
+  .edit-role-card {
+    border-radius: 1rem !important;
+    border: none;
+    padding: 1.5rem 1.5rem;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .edit-role-card .form-label {
+    font-weight: 500;
+    margin-bottom: 0.35rem;
+  }
+
+  .edit-role-card select.form-select {
+    border-radius: 0.5rem;
+    border: 1px solid #cbd5e1;
+    padding: 0.55rem;
+    font-size: 0.95rem;
+  }
+
+  .edit-role-card select.form-select:focus {
+    border-color: var(--qr-primary);
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25);
+  }
+
+  .form-check-input {
+    border-radius: 0.4rem;
+    cursor: pointer;
+  }
+
+  .form-check-input:focus {
+    box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25);
+    border-color: var(--qr-primary);
+  }
+
+  .form-check-label {
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #374151;
+  }
+
+  .edit-role-card small.text-muted {
+    font-size: 0.8rem;
+  }
+
+  .btn-primary {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    padding: 0.55rem 1.3rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    min-width: 140px;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--qr-primary-dark);
+    border-color: var(--qr-primary-dark);
+  }
+
+  .btn-link {
+    font-weight: 500;
+    margin-left: 0.5rem;
+  }
+
+  .btn-link:hover {
+    text-decoration: underline;
+  }
+
+  .edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+</style>
+
+<div class="edit-user-container">
+  <h1 class="mb-3 edit-user-title">Edit User: {{ user_obj.username }}</h1>
+
+  <p class="edit-user-meta">
+    <strong>Current role:</strong> {{ profile.role|default:"(none)" }}<br>
+    <strong>Email:</strong> {{ user_obj.email|default:"—" }}
+  </p>
+
+  <form method="post" class="card p-3 shadow-sm edit-role-card">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label">Role</label>
+      <select name="role" class="form-select">
+        <option value="student" {% if profile.role == "student" %}selected{% endif %}>Student</option>
+        <option value="teacher" {% if profile.role == "teacher" %}selected{% endif %}>Teacher</option>
+        <option value="admin" {% if profile.role == "admin" %}selected{% endif %}>Admin</option>
+      </select>
+    </div>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="on_leave" name="on_leave"
+             {% if profile.on_leave %}checked{% endif %}>
+      <label class="form-check-label" for="on_leave">
+        On leave (do not assign queries)
+      </label>
+    </div>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="can_receive" name="can_receive_direct_tickets"
+             {% if profile.can_receive_direct_tickets %}checked{% endif %}>
+      <label class="form-check-label" for="can_receive">
+        Can receive direct tickets (students/teachers can select this person)
+      </label>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Backup user (optional)</label>
+      <select name="backup_user" class="form-select">
+        <option value="">-- No backup --</option>
+        {% for b in backups %}
+          <option value="{{ b.id }}"
+                  {% if profile.backup_user and profile.backup_user.id == b.id %}selected{% endif %}>
+            {{ b.username }} ({{ b.profile.role|default:"" }})
+          </option>
+        {% endfor %}
+      </select>
+      <small class="text-muted">
+        If this user is on leave, new tickets can go to their backup.
+      </small>
+    </div>
+
+    <div class="edit-actions">
+      <button type="submit" class="btn btn-primary">Save changes</button>
+      <a href="{% url 'admin_app:users' %}" class="btn btn-link">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

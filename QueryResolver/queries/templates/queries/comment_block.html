@@ -1,0 +1,47 @@
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-bg-soft: #f8fafc;
+    --qr-text-dark: #0f172a;
+    --qr-muted: #6b7280;
+  }
+
+  .comment-box {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    margin-bottom: 1rem;
+    transition: background 0.2s ease;
+  }
+
+  .comment-box:hover {
+    background: var(--qr-bg-soft);
+  }
+
+  .comment-meta {
+    font-size: 0.78rem;
+    color: var(--qr-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .comment-text {
+    color: var(--qr-text-dark);
+    font-size: 0.95rem;
+    line-height: 1.45rem;
+  }
+</style>
+
+{% for c in comments %}
+  <div class="comment-box">
+    <div class="comment-meta">
+      {{ c.created_by.username }} • {{ c.created_at }}
+    </div>
+
+    <div class="comment-text">
+      {{ c.text|linebreaks }}
+    </div>
+  </div>
+{% empty %}
+  <p class="text-muted">No comments yet.</p>
+{% endfor %}

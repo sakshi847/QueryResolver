@@ -1,0 +1,109 @@
+<style>
+  .qr-notif-icon {
+    position: relative;
+    font-size: 1.25rem;
+    color: #ffffff !important;
+  }
+
+  .qr-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    font-size: 0.65rem;
+    padding: 0.25em 0.45em;
+    border-radius: 999px;
+  }
+
+  .qr-notif-dropdown {
+    width: 300px;
+    border-radius: 0.75rem;
+    padding: 0.4rem 0;
+    box-shadow: 0px 8px 20px rgba(15, 23, 42, 0.15);
+    border: none;
+    background-color: #ffffff;
+  }
+
+  .qr-notif-dropdown .dropdown-header {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: #475569;
+    letter-spacing: 0.05em;
+  }
+
+  .qr-notif-item {
+    padding: 0.55rem 1rem;
+    border-radius: 0.5rem;
+    transition: 0.15s ease;
+  }
+
+  .qr-notif-item:hover {
+    background-color: rgba(37, 99, 235, 0.08);
+    color: #1d4ed8;
+  }
+
+  .qr-notif-time {
+    font-size: 0.75rem;
+    color: #6b7280;
+  }
+
+  .qr-notif-empty {
+    padding: 0.7rem 1rem;
+    color: #94a3b8;
+    font-size: 0.85rem;
+  }
+</style>
+
+{# ICON TRIGGER #}
+<a class="nav-link dropdown-toggle text-white position-relative"
+   href="#"
+   id="notifMenu"
+   role="button"
+   data-bs-toggle="dropdown">
+
+  <i class="bi bi-bell-fill qr-notif-icon"></i>
+
+  {% if notifications_unread_count and notifications_unread_count > 0 %}
+    <span class="badge bg-danger qr-notif-badge">
+      {{ notifications_unread_count }}
+    </span>
+  {% endif %}
+</a>
+
+{# DROPDOWN BODY #}
+<ul class="dropdown-menu dropdown-menu-end qr-notif-dropdown" aria-labelledby="notifMenu">
+
+  <li class="dropdown-header fw-bold">Notifications</li>
+
+  {% if notifications_recent %}
+    {% for n in notifications_recent %}
+      {% with d=n.get_data %}
+        <li>
+          {% if d.query_id %}
+            {% url 'queries:detail' d.query_id as query_url %}
+            <a class="dropdown-item small qr-notif-item"
+               href="{% url 'notifications:mark_read' n.id %}?next={{ query_url|urlencode }}">
+              <strong>{{ n.actor|default:"System" }}</strong> — {{ n.verb }}<br>
+              <span class="qr-notif-time">{{ n.created_at|timesince }} ago</span>
+            </a>
+          {% else %}
+            <span class="dropdown-item small qr-notif-item">
+              <strong>{{ n.actor|default:"System" }}</strong> — {{ n.verb }}<br>
+              <span class="qr-notif-time">{{ n.created_at|timesince }} ago</span>
+            </span>
+          {% endif %}
+        </li>
+      {% endwith %}
+    {% endfor %}
+  {% else %}
+    <li><span class="qr-notif-empty">No notifications</span></li>
+  {% endif %}
+
+  <li><hr class="dropdown-divider"></li>
+
+  <li>
+    <a class="dropdown-item text-center small qr-notif-item"
+       href="{% url 'notifications:list' %}">
+      View All
+    </a>
+  </li>
+</ul>

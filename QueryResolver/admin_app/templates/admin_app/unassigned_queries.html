@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Unassigned Queries | Admin{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h3 class="fw-bold mb-3">Unassigned Queries</h3>
+
+  {% if queries %}
+    <div class="card shadow-sm">
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Created By</th>
+              <th>Created At</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for q in queries %}
+            <tr>
+              <td class="fw-semibold">{{ q.title }}</td>
+              <td>
+                {% if q.category %}
+                  {{ q.category.name }}
+                  {% if q.category.department %}
+                    ({{ q.category.department.name }})
+                  {% endif %}
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+              <td>{{ q.created_by.get_full_name|default:q.created_by.username }}</td>
+              <td class="small text-muted">{{ q.created_at|date:"d M Y, h:i A" }}</td>
+              <td class="text-end">
+                <a href="{% url 'admin_app:assign_query' q.id %}"
+                   class="btn btn-sm btn-outline-primary">
+                  Assign
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-info">No unassigned queries.</div>
+  {% endif %}
+
+</div>
+{% endblock %}

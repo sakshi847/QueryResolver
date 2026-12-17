@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}My Queries — QueryResolver{% endblock %}
+{% block content %}
+
+<style>
+  :root {
+    --qr-primary: #2563eb;
+    --qr-primary-dark: #1d4ed8;
+  }
+
+  .my-queries-wrapper {
+    max-width: 1000px;
+    margin: 1.5rem auto;
+  }
+
+  .my-queries-title {
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1rem;
+  }
+
+  .pagination {
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  .page-item .page-link {
+    border-radius: 999px;
+    margin: 0 0.15rem;
+    padding-inline: 0.8rem;
+    padding-block: 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .page-item .page-link {
+    color: #4b5563;
+    border-color: #e5e7eb;
+  }
+
+  .page-item.active .page-link,
+  .page-item .page-link:hover {
+    background-color: var(--qr-primary);
+    border-color: var(--qr-primary);
+    color: #ffffff;
+  }
+
+  .page-item.disabled .page-link {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+  }
+
+  .alert-info {
+    border-radius: 0.75rem;
+  }
+</style>
+
+<div class="my-queries-wrapper">
+  <h3 class="my-queries-title">My Queries</h3>
+
+  {% if page_obj.object_list %}
+    {% for q in page_obj.object_list %}
+      {% include "includes/query_card.html" with query=q %}
+    {% endfor %}
+
+    <nav aria-label="Page navigation">
+      <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+              Previous
+            </a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+
+        <li class="page-item disabled">
+          <span class="page-link">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+          </span>
+        </li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+
+      </ul>
+    </nav>
+
+  {% else %}
+    <div class="alert alert-info">No queries found.</div>
+  {% endif %}
+</div>
+
+{% endblock %}
